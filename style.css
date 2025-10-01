@@ -1,0 +1,36 @@
+body {
+    font-family: 'Inter', sans-serif;
+}
+.title-font {
+    font-family: 'MedievalSharp', cursive;
+}
+#canvas-container {
+    position: relative;
+    display: grid;
+    place-items: center;
+    overflow: auto;
+}
+#canvas-wrapper {
+    position: relative;
+}
+canvas {
+    position: absolute;
+    top: 0;
+    left: 0;
+    touch-action: none;
+}
+#poi-canvas {
+    z-index: 10;
+}
+#poi-canvas.drawing {
+    cursor: crosshair;
+}
+#poi-canvas.placing {
+    cursor: grab;
+}
+#poi-canvas.grabbing {
+    cursor: grabbing;
+}
+#poi-canvas.panning {
+    cursor: move;
+}

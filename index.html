@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Creador de Mapas de Fantasía</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;700&family=MedievalSharp&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body class="bg-gray-800 text-white flex flex-col lg:flex-row h-screen overflow-hidden">
+
+    <div class="w-full lg:w-96 bg-gray-900 p-6 shadow-lg overflow-y-auto flex-shrink-0">
+        <h1 class="text-3xl title-font text-amber-300 mb-6">Creador de Mapas</h1>
+        
+        <div class="space-y-6">
+            <div>
+                <h2 class="text-lg font-bold text-amber-400 mb-3 border-b border-gray-700 pb-2">Proyecto</h2>
+                <div class="grid grid-cols-2 gap-3">
+                    <button id="save-json" class="w-full bg-blue-600 hover:bg-blue-500 text-white font-bold py-2 px-2 rounded-md text-sm transition duration-300">Guardar Mapa</button>
+                    <label class="w-full bg-blue-600 hover:bg-blue-500 text-white font-bold py-2 px-2 rounded-md text-sm transition duration-300 text-center cursor-pointer">
+                        Cargar Mapa
+                        <input type="file" id="load-json" class="hidden" accept=".json">
+                    </label>
+                    <button id="export-pois-json" class="w-full bg-green-700 hover:bg-green-600 text-white font-bold py-2 px-2 rounded-md text-sm transition duration-300">Exportar POIs</button>
+                    <button id="copy-pois-json" class="w-full bg-teal-600 hover:bg-teal-500 text-white font-bold py-2 px-2 rounded-md text-sm transition duration-300">Copiar POIs</button>
+                </div>
+            </div>
+
+            <div>
+                <h2 class="text-lg font-bold text-amber-400 mb-3 border-b border-gray-700 pb-2">Tamaño del Lienzo</h2>
+                <div class="grid grid-cols-2 gap-4 mb-3">
+                    <div>
+                        <label for="canvas-width" class="block text-sm font-medium text-gray-300">Ancho (px)</label>
+                        <input type="number" id="canvas-width" value="1200" class="w-full bg-gray-700 border border-gray-600 rounded-md p-2 mt-1">
+                    </div>
+                    <div>
+                        <label for="canvas-height" class="block text-sm font-medium text-gray-300">Alto (px)</label>
+                        <input type="number" id="canvas-height" value="800" class="w-full bg-gray-700 border border-gray-600 rounded-md p-2 mt-1">
+                    </div>
+                </div>
+                <div class="grid grid-cols-3 gap-2 mb-3">
+                    <button id="preset-square" class="text-xs bg-gray-600 hover:bg-gray-500 p-2 rounded-md">Cuadrado</button>
+                    <button id="preset-horizontal" class="text-xs bg-gray-600 hover:bg-gray-500 p-2 rounded-md">Horizontal</button>
+                    <button id="preset-vertical" class="text-xs bg-gray-600 hover:bg-gray-500 p-2 rounded-md">Vertical</button>
+                </div>
+                <button id="apply-size" class="w-full bg-indigo-600 hover:bg-indigo-500 text-white font-bold py-2 px-4 rounded-md transition duration-300">Aplicar Tamaño</button>
+            </div>
+
+            <div>
+                <h2 class="text-lg font-bold text-amber-400 mb-3 border-b border-gray-700 pb-2">Fondo y Dibujo</h2>
+                 <label for="bg-upload" class="block text-sm font-medium text-gray-300 mb-2">Cargar Imagen</label>
+                <input type="file" id="bg-upload" accept="image/*" class="block w-full text-sm text-gray-400 file:mr-4 file:py-2 file:px-4 file:rounded-md file:border-0 file:text-sm file:font-semibold file:bg-gray-600 file:text-amber-300 hover:file:bg-gray-500 cursor-pointer mb-4">
+
+                <div class="flex items-center justify-between mb-3">
+                    <label for="draw-color" class="text-sm font-medium text-gray-300">Color Pincel</label>
+                    <input type="color" id="draw-color" value="#FFFFFF" class="w-10 h-10 bg-gray-700 border-gray-600 rounded-md cursor-pointer">
+                </div>
+                <div class="mb-4">
+                    <label for="brush-size" class="block text-sm font-medium text-gray-300 mb-1">Grosor: <span id="brush-size-label">5</span>px</label>
+                    <input type="range" id="brush-size" min="1" max="50" value="5" class="w-full h-2 bg-gray-700 rounded-lg appearance-none cursor-pointer">
+                </div>
+                <div class="grid grid-cols-2 gap-3">
+                    <button id="mode-toggle" class="w-full bg-purple-600 hover:bg-purple-500 text-white font-bold py-2 px-2 rounded-md text-sm transition duration-300">Modo: Colocar</button>
+                    <button id="reset-bg" class="w-full bg-red-700 hover:bg-red-600 text-white font-bold py-2 px-2 rounded-md text-sm transition duration-300">Resetear Fondo</button>
+                </div>
+            </div>
+            
+            <div>
+                 <h2 class="text-lg font-bold text-amber-400 mb-3 border-b border-gray-700 pb-2">Puntos de Interés</h2>
+                <div class="flex items-center space-x-2">
+                    <input type="text" id="emoji-input" placeholder="🏰" value="🏰" class="w-16 text-2xl text-center bg-gray-700 border border-gray-600 rounded-md p-2 focus:ring-amber-500 focus:border-amber-500">
+                    <input type="text" id="text-input" placeholder="Nombre del lugar..." class="flex-grow bg-gray-700 border border-gray-600 rounded-md p-2 focus:ring-amber-500 focus:border-amber-500">
+                </div>
+                <div class="mt-3">
+                    <div id="emoji-picker" class="flex flex-wrap gap-2 mt-2"></div>
+                </div>
+                <button id="add-poi" class="mt-4 w-full bg-amber-600 hover:bg-amber-500 text-white font-bold py-2 px-4 rounded-md transition duration-300">Añadir Punto</button>
+            </div>
+            
+            <div>
+                <h2 class="text-lg font-bold text-amber-400 mb-3 border-b border-gray-700 pb-2">✨ Generación con IA</h2>
+                <div class="space-y-3">
+                    <div>
+                        <label for="gemini-api-key" class="block text-sm font-medium text-gray-300 mb-1">Tu API Key de Gemini</label>
+                        <input type="password" id="gemini-api-key" placeholder="Introduce tu clave de API aquí..." class="w-full bg-gray-700 border border-gray-600 rounded-md p-2 focus:ring-amber-500 focus:border-amber-500">
+                    </div>
+                    <div>
+                        <label for="gemini-prompt" class="block text-sm font-medium text-gray-300 mb-1">Tu instrucción:</label>
+                        <input type="text" id="gemini-prompt" placeholder="Ej: Añade una cueva de goblins al sureste..." class="w-full bg-gray-700 border border-gray-600 rounded-md p-2 focus:ring-amber-500 focus:border-amber-500">
+                    </div>
+                    <button id="generate-pois-btn" class="w-full bg-gradient-to-r from-purple-600 to-indigo-600 hover:opacity-90 text-white font-bold py-2 px-4 rounded-md transition duration-300">
+                        Generar Puntos
+                    </button>
+                </div>
+            </div>
+            
+            <div>
+                 <h2 class="text-lg font-bold text-amber-400 mb-3 border-b border-gray-700 pb-2">Exportar</h2>
+                 <div class="grid grid-cols-2 gap-3">
+                    <button id="export-html" class="w-full bg-green-600 hover:bg-green-500 text-white font-bold py-2 px-4 rounded-md transition duration-300">HTML</button>
+                    <button id="export-image" class="w-full bg-teal-600 hover:bg-teal-500 text-white font-bold py-2 px-4 rounded-md transition duration-300">Imagen</button>
+                 </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="flex-grow flex items-center justify-center p-4 bg-gray-800 min-w-0">
+        <div id="canvas-container" class="w-full h-full bg-gray-700 rounded-lg shadow-inner overflow-auto border-4 border-gray-600 flex items-center justify-left">
+            <div id="canvas-wrapper" class="relative shadow-lg">
+                <canvas id="bg-canvas"></canvas>
+                <canvas id="poi-canvas"></canvas>
+            </div>
+        </div>
+    </div>
+
+    <div id="edit-modal" class="fixed inset-0 bg-black bg-opacity-70 items-center justify-center hidden" style="z-index: 20;">
+        <div class="bg-gray-800 p-6 rounded-lg shadow-xl w-96 border border-gray-700">
+            <h3 class="text-lg font-bold mb-4 text-amber-300">Editar Nombre</h3>
+            <input type="text" id="modal-text-input" class="w-full bg-gray-700 border border-gray-600 rounded-md p-2 mb-4 focus:ring-amber-500 focus:border-amber-500">
+            <div class="flex justify-end space-x-3">
+                <button id="modal-cancel" class="px-4 py-2 bg-gray-600 hover:bg-gray-500 rounded-md">Cancelar</button>
+                <button id="modal-save" class="px-4 py-2 bg-amber-600 hover:bg-amber-500 text-white rounded-md">Guardar</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="data.js"></script>
+    <script src="gemini.js"></script>
+    <script src="script.js"></script>
+</body>
+</html>
